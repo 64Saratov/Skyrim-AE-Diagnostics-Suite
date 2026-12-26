@@ -45,6 +45,10 @@
     <None Update="app.ico">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
-  </ItemGroup>
-
+    <ItemGroup>
+    <None Update="Datenbanken\user_manual_ru.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <ItemGroup>
+   
 </Project>
