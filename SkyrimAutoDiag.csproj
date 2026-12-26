@@ -36,19 +36,17 @@
     <PackageReference Include="System.Drawing.Common" Version="8.0.8" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Resource Include="Logo.png" />
-    <Resource Include="app.ico" />
-    <None Update="Logo.png">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="app.ico">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <ItemGroup>
-    <None Update="Datenbanken\user_manual_ru.json">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </None>
-    <ItemGroup>
-   
+     <ItemGroup>
+        <Resource Include="Logo.png" />
+        <Resource Include="app.ico" />
+        <None Update="Logo.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="app.ico">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="Datenbanken\user_manual_ru.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+    </ItemGroup>
 </Project>
