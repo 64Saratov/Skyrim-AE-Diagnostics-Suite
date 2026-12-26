@@ -41,6 +41,21 @@ namespace SkyrimAutoDiag
 
         [JsonPropertyName("protip_en")]
         public string ProTipEn { get; set; } = string.Empty;
+
+        [JsonPropertyName("badge_ru")]
+        public string BadgeRu { get; set; } = string.Empty;
+
+        [JsonPropertyName("title_ru")]
+        public string TitleRu { get; set; } = string.Empty;
+
+        [JsonPropertyName("summary_ru")]
+        public string SummaryRu { get; set; } = string.Empty;
+
+        [JsonPropertyName("details_ru")]
+        public List<string> DetailsRu { get; set; } = new();
+
+        [JsonPropertyName("protip_ru")]
+        public string ProTipRu { get; set; } = string.Empty;
     }
 
     public static class UserManualService
@@ -60,15 +75,45 @@ namespace SkyrimAutoDiag
                     {
                         var loaded = JsonSerializer.Deserialize<List<ManualChapterEntry>>(json);
                         if (loaded != null && loaded.Count >= 7)
+                        {
+                            ApplyRuOverlay(loaded);
                             return loaded;
+                        }
                     }
                 }
             }
             catch { }
 
             var defaults = GetDefaultChapters();
+            ApplyRuOverlay(defaults);
             SaveManual(defaults);
             return defaults;
+        }
+
+
+        private static void ApplyRuOverlay(List<ManualChapterEntry> chapters)
+        {
+            try
+            {
+                string ruPath = Path.Combine(AppConfig.DatabaseFolderPath, "user_manual_ru.json");
+                if (!File.Exists(ruPath)) return;
+                string json = File.ReadAllText(ruPath, Encoding.UTF8);
+                var ru = JsonSerializer.Deserialize<List<ManualChapterEntry>>(json);
+                if (ru == null) return;
+                var byId = ru.Where(c => !string.IsNullOrEmpty(c.Id)).ToDictionary(c => c.Id);
+                foreach (var ch in chapters)
+                {
+                    if (byId.TryGetValue(ch.Id, out var r))
+                    {
+                        if (!string.IsNullOrEmpty(r.BadgeRu)) ch.BadgeRu = r.BadgeRu;
+                        if (!string.IsNullOrEmpty(r.TitleRu)) ch.TitleRu = r.TitleRu;
+                        if (!string.IsNullOrEmpty(r.SummaryRu)) ch.SummaryRu = r.SummaryRu;
+                        if (r.DetailsRu != null && r.DetailsRu.Count > 0) ch.DetailsRu = r.DetailsRu;
+                        if (!string.IsNullOrEmpty(r.ProTipRu)) ch.ProTipRu = r.ProTipRu;
+                    }
+                }
+            }
+            catch { }
         }
 
         public static void SaveManual(List<ManualChapterEntry> chapters)

@@ -27,15 +27,23 @@ namespace SkyrimAutoDiag
         [JsonPropertyName("title_en")]
         public string TitleEn { get; set; } = string.Empty;
 
+        [JsonPropertyName("title_ru")]
+        public string TitleRu { get; set; } = string.Empty;
+
         [JsonPropertyName("steps_de")]
         public List<string> StepsDe { get; set; } = new();
 
         [JsonPropertyName("steps_en")]
         public List<string> StepsEn { get; set; } = new();
+
+        [JsonPropertyName("steps_ru")]
+        public List<string> StepsRu { get; set; } = new();
     }
 
     public class ToolWorkflowGuideService
     {
+        private static bool IsRu => SkyrimAutoDiag.LocalizationService.CurrentLanguage == AppLanguage.Russian;
+
         public static string WorkflowsFilePath =>
             Path.Combine(AppConfig.DatabaseFolderPath, "tool_workflows.json");
 
@@ -81,8 +89,8 @@ namespace SkyrimAutoDiag
         public string BuildInlineWorkflowHtmlBlock(DiagnosedIssue issue, bool isGerman)
         {
             var wf = FindBestWorkflowForIssue(issue);
-            string title = isGerman ? wf.TitleDe : wf.TitleEn;
-            var rawSteps = isGerman ? wf.StepsDe : wf.StepsEn;
+            string title = IsRu ? wf.TitleRu : (isGerman ? wf.TitleDe : wf.TitleEn);
+            var rawSteps = IsRu ? wf.StepsRu : (isGerman ? wf.StepsDe : wf.StepsEn);
 
             string plugin = string.IsNullOrWhiteSpace(issue.CausingPlugin) ? "Mod.esp" : issue.CausingPlugin!;
             string formId = string.IsNullOrWhiteSpace(issue.AffectedFormId) ? "00000000" : issue.AffectedFormId!;
@@ -113,10 +121,12 @@ namespace SkyrimAutoDiag
             string fileName = $"ToolWorkflow_{wf.WorkflowId}_{DateTime.Now:HHmmss}.html";
             string fullPath = Path.Combine(reportsDir, fileName);
 
-            string title = isGerman ? wf.TitleDe : wf.TitleEn;
-            string sub = isGerman
+            string title = IsRu ? wf.TitleRu : (isGerman ? wf.TitleDe : wf.TitleEn);
+            string sub = IsRu
+                ? $"Интерактивная пошаговая чек-лист для {wf.ToolDisplayName}"
+                : (isGerman
                 ? $"Interaktive Schritt-f\u00FCr-Schritt-Checkliste f\u00FCr {wf.ToolDisplayName}"
-                : $"Interactive Step-by-Step Checklist for {wf.ToolDisplayName}";
+                : $"Interactive Step-by-Step Checklist for {wf.ToolDisplayName}");
 
             var sb = new StringBuilder();
             sb.AppendLine("<!DOCTYPE html><html><head><meta charset=\"UTF-8\">");
@@ -163,7 +173,15 @@ namespace SkyrimAutoDiag
                     },
                     StepsEn = new List<string>
                     {
-                        "Click 'Inspect in SSEEdit' on the issue card to launch SSEEdit with '{PLUGIN}'.",
+                        "Click 'Inspect in SSEEdit' on the issue card to launch SSEEdit with '{PLUGIN},
+                    TitleRu = "Точечная проверка конфликтов и FormID в SSEEdit",
+                    StepsRu = new List<string>
+                    {
+                        "Нажмите на карточке проблемы кнопку 'Проверить в SSEEdit' — SSEEdit откроется с '{PLUGIN}'.",
+                        "Дождитесь, когда в журнале внизу появится 'Background Loader: finished'.",
+                        "Введите '{FORMID}' в поле поиска 'FormID' в левом верхнем углу и нажмите Enter.",
+                        "В правой панели проверьте подсвеченные красным колонки конфликтов и исправьте сломанные переопределения (сохранение — Ctrl + S)."
+                    }'.",
                         "Wait until the log at the bottom displays 'Background Loader: finished'.",
                         "Enter '{FORMID}' into the top-left 'FormID' search box and press Enter.",
                         "Inspect red conflict columns in the right pane and resolve broken overrides (press Ctrl + S to save)."
@@ -186,7 +204,15 @@ namespace SkyrimAutoDiag
                     StepsEn = new List<string>
                     {
                         "Click the green 'SSEEdit Quick Auto Clean' button in the left Tool Hub.",
-                        "Right-click the plugin list -> 'Select None', then check only '{PLUGIN}'.",
+                        "Right-click the plugin list -> 'Select None', then check only '{PLUGIN},
+                    TitleRu = "Автоматическая очистка плагина (ITM и UDR)",
+                    StepsRu = new List<string>
+                    {
+                        "Нажмите зелёную кнопку 'SSEEdit Quick Auto Clean' в инструментальной панели слева.",
+                        "Щёлкните правой кнопкой по списку плагинов и выберите 'Select None', затем отметьте только '{PLUGIN}'.",
+                        "Нажмите 'OK' и дождитесь, пока SSEEdit удалит все ITM и ссылки на удалённые объекты.",
+                        "Закройте SSEEdit — очищенный плагин сохранится автоматически."
+                    }'.",
                         "Click 'OK' and wait for SSEEdit to clean all ITMs and deleted references.",
                         "Close SSEEdit to save the cleaned plugin automatically."
                     }
@@ -211,6 +237,14 @@ namespace SkyrimAutoDiag
                         "Ensure all installed animation mods are checked in the list.",
                         "Click 'Launch' (Pandora) or 'Update Engine' -> 'Launch Nemesis Behavior Engine'.",
                         "Wait until completion reaches 100% ('0 Errors') before closing the window."
+                    },
+                    TitleRu = "Перестроить граф анимаций (Behavior Graph)",
+                    StepsRu = new List<string>
+                    {
+                        "Нажмите 'Pandora / Nemesis Engine' в инструментальной панели слева.",
+                        "Убедитесь, что все установленные анимационные моды отмечены в списке.",
+                        "Нажмите 'Launch' (Pandora) или 'Update Engine', затем 'Launch Nemesis Behavior Engine'.",
+                        "Дождитесь 100% ('0 Errors') и только после этого закрывайте окно."
                     }
                 },
                 new ToolWorkflowTemplate
@@ -233,6 +267,14 @@ namespace SkyrimAutoDiag
                         "Select your body type under 'Outfit/Body' and your desired 'Preset' in the top left.",
                         "Check 'Build Morphs' at the bottom left and click 'Batch Build...'.",
                         "Confirm with 'Build' to cleanly regenerate all outfit .nif meshes."
+                    },
+                    TitleRu = "Пересобрать 3D-меши одежды и физику в BodySlide",
+                    StepsRu = new List<string>
+                    {
+                        "Нажмите 'BodySlide x64' в инструментальной панели слева.",
+                        "В левом верхнем углу выберите свой тип тела в 'Outfit/Body' и нужный 'Preset' под ним.",
+                        "Включите галочку 'Build Morphs' внизу слева и нажмите 'Batch Build...'.",
+                        "Подтвердите кнопкой 'Build' — все .nif-меши одежды будут заново созданы без ошибок."
                     }
                 },
                 new ToolWorkflowTemplate
@@ -253,6 +295,13 @@ namespace SkyrimAutoDiag
                         "Click 'LOOT (Load Order)' in the left Tool Hub.",
                         "Click 'Sort Plugins' at the top and check red error cards for missing master files.",
                         "Click 'Apply' and verify that AutoDiagPatch.esp stays at the very bottom of your load order."
+                    },
+                    TitleRu = "Сортировка порядка загрузки и проверка отсутствующих мастер-файлов",
+                    StepsRu = new List<string>
+                    {
+                        "Нажмите 'LOOT (Load Order)' в инструментальной панели слева.",
+                        "Нажмите 'Sort Plugins' вверху и проверьте красные карточки ошибок на отсутствие мастер-файлов.",
+                        "Нажмите 'Apply' и убедитесь, что AutoDiagPatch.esp остаётся в самом конце порядка загрузки."
                     }
                 },
                 new ToolWorkflowTemplate
@@ -273,6 +322,13 @@ namespace SkyrimAutoDiag
                         "Close Skyrim and click 'BethINI Pie' in the left Tool Hub.",
                         "Enable 'Recommended Tweaks' and lower 'Shadow Resolution' from 4096 to 2048 if experiencing shadow crashes.",
                         "Save your INIs and configure a Windows Pagefile of at least 20 GB on your SSD."
+                    },
+                    TitleRu = "Настройка графики и оптимизация теней через BethINI Pie",
+                    StepsRu = new List<string>
+                    {
+                        "Закройте Skyrim и нажмите 'BethINI Pie' в инструментальной панели слева.",
+                        "Включите 'Recommended Tweaks'; при вылетах на тенях снизьте 'Shadow Resolution' с 4096 до 2048.",
+                        "Сохраните INI-файлы и настройте в Windows файл подкачки не менее 20 ГБ на SSD."
                     }
                 }
             };

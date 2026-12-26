@@ -111,7 +111,7 @@ namespace SkyrimAutoDiag
                     {
                         results.Add(new WebSearchResultItem
                         {
-                            SourceBadge = isGerman ? "LOKALE DATENBANK" : "LOCAL DATABASE",
+                            SourceBadge = LocalizationService.CurrentLanguage == AppLanguage.Russian ? "ЛОКАЛЬНАЯ БАЗА" : (isGerman ? "LOKALE DATENBANK" : "LOCAL DATABASE"),
                             Title = $"{r.IssueType} ({r.DefaultCulprit})",
                             Summary = isGerman ? r.ExplanationDe : r.ExplanationEn,
                             SolutionSteps = isGerman ? new List<string>(r.StepsDe) : new List<string>(r.StepsEn),
@@ -136,9 +136,7 @@ namespace SkyrimAutoDiag
                     modelsToTry.Add(m);
             }
 
-            string langInstruction = isGerman
-                ? "Antworte auf DEUTSCH (behalte Modding-Begriffe wie FormID, SSEEdit, Load Order, SKSE, Base Object Swapper, SMIM bei)."
-                : "Respond in ENGLISH.";
+            string langInstruction = LocalizationService.CurrentLanguage == AppLanguage.Russian ? "Отвечай на РУССКОМ." : (isGerman ? "Antworte auf DEUTSCH (behalte Modding-Begriffe wie FormID, SSEEdit, Load Order, SKSE, Base Object Swapper, SMIM bei)." : "Respond in ENGLISH.");
 
             string prompt = $@"
 Der Nutzer beschreibt folgendes Problem in Skyrim Anniversary Edition (1.6.x):
@@ -311,7 +309,7 @@ Antworte AUSSCHLIESSLICH im folgenden JSON-Format (ohne Markdown-Blöcke):
             string reportsDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Berichte");
             Directory.CreateDirectory(reportsDir);
 
-            string fileName = $"OnlineLoesungssuche_{(isGerman ? "DE" : "EN")}_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.html";
+            string fileName = $"OnlineLoesungssuche_{(LocalizationService.CurrentLanguage == AppLanguage.Russian ? "RU" : (isGerman ? "DE" : "EN"))}_{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.html";
             string fullPath = Path.Combine(reportsDir, fileName);
 
             var sb = new StringBuilder();
@@ -325,7 +323,7 @@ Antworte AUSSCHLIESSLICH im folgenden JSON-Format (ohne Markdown-Blöcke):
             sb.AppendLine("a { color:#60A5FA; text-decoration:none; font-weight:bold; }");
             sb.AppendLine("</style></head><body><div class=\"container\">");
             sb.AppendLine($"<h1>🌐 {(isGerman ? "Online-Lösungssuche – Ergebnisse" : "Online Solution Finder – Results")}</h1>");
-            sb.AppendLine($"<p><strong>{(isGerman ? "Problembeschreibung:" : "Issue Description:")}</strong> {WebUtility.HtmlEncode(query)}</p>");
+            sb.AppendLine($"<p><strong>{(LocalizationService.CurrentLanguage == AppLanguage.Russian ? "Описание проблемы:" : (isGerman ? "Problembeschreibung:" : "Issue Description:"))}</strong> {WebUtility.HtmlEncode(query)}</p>");
 
             foreach (var item in items)
             {

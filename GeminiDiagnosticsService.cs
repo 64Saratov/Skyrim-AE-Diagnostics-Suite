@@ -16,6 +16,8 @@ namespace SkyrimAutoDiag
 
         [JsonPropertyName("summary_en")]
         public string SummaryEn { get; set; } = string.Empty;
+        [JsonPropertyName("summary_ru")]
+        public string SummaryRu { get; set; } = string.Empty;
 
         [JsonIgnore]
         public string Summary =>
@@ -41,6 +43,8 @@ namespace SkyrimAutoDiag
 
         [JsonPropertyName("explanation_en")]
         public string ExplanationEn { get; set; } = string.Empty;
+        [JsonPropertyName("explanation_ru")]
+        public string ExplanationRu { get; set; } = string.Empty;
 
         [JsonIgnore]
         public string Explanation =>
@@ -51,6 +55,8 @@ namespace SkyrimAutoDiag
 
         [JsonPropertyName("stepByStepSolution_en")]
         public List<string> StepByStepSolutionEn { get; set; } = new();
+        [JsonPropertyName("stepByStepSolution_ru")]
+        public List<string> StepByStepSolutionRu { get; set; } = new();
 
         [JsonIgnore]
         public List<string> StepByStepSolution =>
@@ -105,12 +111,15 @@ namespace SkyrimAutoDiag
         public async Task<(bool Success, string WorkingModel, string Message)> TestConnectionAsync()
         {
             bool isDe = LocalizationService.CurrentLanguage == AppLanguage.German;
+            bool isRu = LocalizationService.CurrentLanguage == AppLanguage.Russian;
 
             if (string.IsNullOrWhiteSpace(_apiKey) || _apiKey == "DEIN_GEMINI_API_KEY_HIER")
             {
-                return (false, _preferredModel, isDe
-                    ? "Kein gültiger Gemini API-Key eingetragen. Klicke auf '🔑 API Key erstellen', um kostenlos einen Key in Google AI Studio zu generieren."
-                    : "No valid Gemini API key entered. Click '🔑 Create API Key' to generate a free key in Google AI Studio.");
+                return (false, _preferredModel, isRu
+                    ? "Не указан действующий Gemini API-ключ. Нажмите '🔑 Создать API-ключ (Google AI Studio)', чтобы бесплатно сгенерировать ключ."
+                    : isDe
+                        ? "Kein gültiger Gemini API-Key eingetragen. Klicke auf '🔑 API Key erstellen', um kostenlos einen Key in Google AI Studio zu generieren."
+                        : "No valid Gemini API key entered. Click '🔑 Create API Key' to generate a free key in Google AI Studio.");
             }
 
             var modelsToTry = GetModelFallbackOrder(_preferredModel);
@@ -141,9 +150,11 @@ namespace SkyrimAutoDiag
                     {
                         _preferredModel = model;
                         LastUsedModel = model;
-                        string msg = isDe
-                            ? $"Verbindung erfolgreich! Aktives Modell: {model}"
-                            : $"Connection successful! Active model: {model}";
+                        string msg = isRu
+                            ? $"Соединение успешно! Активная модель: {model}"
+                            : isDe
+                                ? $"Verbindung erfolgreich! Aktives Modell: {model}"
+                                : $"Connection successful! Active model: {model}";
                         return (true, model, msg);
                     }
 

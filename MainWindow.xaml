@@ -224,6 +224,7 @@
                         <ComboBox Width="130" Margin="0,0,16,0" SelectedIndex="{Binding SelectedLanguageIndex}" VerticalContentAlignment="Center">
                             <ComboBoxItem Content="Deutsch (DE)"/>
                             <ComboBoxItem Content="English (EN)"/>
+                            <ComboBoxItem Content="Русский (RU)"/>
                         </ComboBox>
 
                         <Button Content="{Binding LaunchBtnText}" Command="{Binding LaunchSkyrimCommand}"

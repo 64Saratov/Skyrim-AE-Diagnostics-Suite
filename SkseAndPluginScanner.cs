@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -32,19 +32,22 @@ namespace SkyrimAutoDiag
 
     public class SkseAndPluginScanner
     {
-        private static readonly Dictionary<string, (string De, string En)> _knownDllIssues = new(StringComparer.OrdinalIgnoreCase)
+        private static readonly Dictionary<string, (string De, string En, string Ru)> _knownDllIssues = new(StringComparer.OrdinalIgnoreCase)
         {
             ["NetScriptFramework.Runtime.dll"] = (
                 ".NET Script Framework ist inkompatibel mit Skyrim AE (1.6.x). Nutze 'Crash Logger SSE AE VR'.",
-                ".NET Script Framework is incompatible with Skyrim AE (1.6.x). Use 'Crash Logger SSE AE VR'."
+                ".NET Script Framework is incompatible with Skyrim AE (1.6.x). Use 'Crash Logger SSE AE VR'.",
+                ".NET Script Framework несовместим с Skyrim AE (1.6.x). Используйте 'Crash Logger SSE AE VR'."
             ),
             ["DynamicAnimationReplacer.dll"] = (
                 "DAR ist veraltet auf AE 1.6.1130+. Empfehlung: 'Open Animation Replacer (OAR)'.",
-                "DAR is outdated on AE 1.6.1130+. Recommendation: 'Open Animation Replacer (OAR)'."
+                "DAR is outdated on AE 1.6.1130+. Recommendation: 'Open Animation Replacer (OAR)'.",
+                "DAR устарел на AE 1.6.1130+. Рекомендация: 'Open Animation Replacer (OAR)'."
             ),
             ["trainwreck.dll"] = (
                 "Trainwreck erkannt. Nicht zusammen mit 'CrashLogger.dll' nutzen.",
-                "Trainwreck detected. Do not run alongside 'CrashLogger.dll'."
+                "Trainwreck detected. Do not run alongside 'CrashLogger.dll'.",
+                "Обнаружен Trainwreck. Не использовать вместе с 'CrashLogger.dll'."
             )
         };
 
@@ -52,6 +55,7 @@ namespace SkyrimAutoDiag
         {
             var result = new SkseScanResult();
             bool isDe = LocalizationService.CurrentLanguage == AppLanguage.German;
+            bool isRu = LocalizationService.CurrentLanguage == AppLanguage.Russian;
 
             string exePath = Path.Combine(skyrimRootPath, "SkyrimSE.exe");
             if (File.Exists(exePath))
@@ -75,7 +79,9 @@ namespace SkyrimAutoDiag
 
                     if (!File.Exists(expectedSteamBin) && !File.Exists(expectedGogBin))
                     {
-                        result.Errors.Add(isDe
+                        result.Errors.Add(isRu
+                            ? $"ОТСУТСТВУЕТ ADDRESS LIBRARY: для Skyrim {result.SkyrimExeVersion} отсутствует 'versionlib-{verDash}.bin' (Steam) или 'version-{verDash}.bin' (GOG) в Data\\SKSE\\Plugins!"
+                            : isDe
                             ? $"FEHLENDE ADDRESS LIBRARY: F\u00FCr Skyrim {result.SkyrimExeVersion} fehlt 'versionlib-{verDash}.bin' (Steam) bzw. 'version-{verDash}.bin' (GOG) in Data\\SKSE\\Plugins!"
                             : $"MISSING ADDRESS LIBRARY: Missing 'versionlib-{verDash}.bin' (Steam) or 'version-{verDash}.bin' (GOG) in Data\\SKSE\\Plugins for Skyrim {result.SkyrimExeVersion}!");
                     }
@@ -85,7 +91,7 @@ namespace SkyrimAutoDiag
                 {
                     string fileName = Path.GetFileName(dllPath);
                     if (_knownDllIssues.TryGetValue(fileName, out var msg))
-                        result.Warnings.Add($"{fileName}: {(isDe ? msg.De : msg.En)}");
+                        result.Warnings.Add($"{fileName}: {(isRu ? msg.Ru : (isDe ? msg.De : msg.En))}");
 
                     if (!Is64BitDll(dllPath))
                         result.Errors.Add($"32-Bit Oldrim DLL: {fileName}");
@@ -115,6 +121,7 @@ namespace SkyrimAutoDiag
         {
             try
             {
+                bool isRu = LocalizationService.CurrentLanguage == AppLanguage.Russian;
                 string dataDir = Path.Combine(skyrimRootPath, "Data");
                 if (!Directory.Exists(dataDir)) return;
 
@@ -134,7 +141,9 @@ namespace SkyrimAutoDiag
 
                 if ((mo2Running || espCount <= 1) && !usvfsHooked)
                 {
-                    result.Warnings.Add(isDe
+                    result.Warnings.Add(isRu
+                        ? "УВЕДОМЛЕНИЕ MOD ORGANIZER 2: в папке Data почти не найдено модов (нет активного USVFS-хука). Если вы используете Mod Organizer 2, добавьте SkyrimAutoDiag.exe как исполняемый файл в MO2 и запускайте его оттуда!"
+                        : isDe
                         ? "MOD ORGANIZER 2 HINWEIS: Es wurden kaum Mods im Data-Ordner gefunden (kein USVFS-Hook aktiv). Falls du Mod Organizer 2 nutzt, f\u00FCge SkyrimAutoDiag.exe bitte als ausf\u00FChrbare Datei in MO2 hinzu und starte es von dort!"
                         : "MOD ORGANIZER 2 NOTICE: Very few plugins found in Data folder (no active USVFS hook). If you use Mod Organizer 2, please add SkyrimAutoDiag.exe as an executable inside MO2 and launch it from there!");
                 }
@@ -146,6 +155,7 @@ namespace SkyrimAutoDiag
         {
             try
             {
+                bool isRu = LocalizationService.CurrentLanguage == AppLanguage.Russian;
                 using var env = GameEnvironment.Typical.Skyrim(SkyrimRelease.SkyrimSE);
                 foreach (var listing in env.LoadOrder.PriorityOrder)
                 {
@@ -164,7 +174,9 @@ namespace SkyrimAutoDiag
 
                         if (hasLowFormIds)
                         {
-                            result.Errors.Add(isDe
+                            result.Errors.Add(isRu
+                                ? $"БАГ ESL-ЗАГОЛОВКА (1.6.1130+): '{mod.ModKey.FileName}' использует FormID ниже 0x800, но версия заголовка {ver:F2} (нужна минимум 1.71)!"
+                                : isDe
                                 ? $"ESL-HEADER BUG (1.6.1130+): '{mod.ModKey.FileName}' nutzt FormIDs unter 0x800, hat aber Header-Version {ver:F2} (ben\u00F6tigt mindestens 1.71)!"
                                 : $"ESL HEADER BUG (1.6.1130+): '{mod.ModKey.FileName}' uses FormIDs below 0x800 with header {ver:F2} (requires at least 1.71)!");
                         }
@@ -178,6 +190,7 @@ namespace SkyrimAutoDiag
         {
             try
             {
+                bool isRu = LocalizationService.CurrentLanguage == AppLanguage.Russian;
                 string savesDir = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
                     "My Games", "Skyrim Special Edition", "Saves");
@@ -192,7 +205,9 @@ namespace SkyrimAutoDiag
                 string skseCoSave = Path.ChangeExtension(latestEss.FullName, ".skse");
                 if (File.Exists(skseCoSave) && new FileInfo(skseCoSave).Length == 0)
                 {
-                    result.Errors.Add(isDe
+                    result.Errors.Add(isRu
+                        ? $"ПОВРЕЖДЁН CO-SAVE: '{Path.GetFileName(skseCoSave)}' имеет размер 0 байт!"
+                        : isDe
                         ? $"KORRUPTES CO-SAVE: '{Path.GetFileName(skseCoSave)}' ist 0 Bytes gro\u00DF!"
                         : $"CORRUPT CO-SAVE: '{Path.GetFileName(skseCoSave)}' is 0 bytes!");
                 }
@@ -217,7 +232,9 @@ namespace SkyrimAutoDiag
 
                     if (!File.Exists(Path.Combine(dataDir, modName)))
                     {
-                        result.Warnings.Add(isDe
+                        result.Warnings.Add(isRu
+                            ? $"ПРЕДУПРЕЖДЕНИЕ СОХРАНЕНИЯ ({latestEss.Name}): плагин '{modName}' был активен в сохранении, но отсутствует в папке Data!"
+                            : isDe
                             ? $"SAVEGAME WARNUNG ({latestEss.Name}): Plugin '{modName}' war im Save aktiv, fehlt aber im Data-Ordner!"
                             : $"SAVEGAME WARNING ({latestEss.Name}): Plugin '{modName}' was active in save, but is missing in Data folder!");
                     }

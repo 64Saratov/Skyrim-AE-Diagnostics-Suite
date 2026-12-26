@@ -156,25 +156,21 @@ namespace SkyrimAutoDiag
                 ? "Skyrim AE – KI- & Offline-Fehleranalyse & L\u00F6sungsbericht"
                 : "Skyrim AE – AI & Offline Diagnostic & Solution Report";
 
-            string subtitle = isGerman
-                ? $"Erstellt am {DateTime.Now:dd.MM.yyyy um HH:mm:ss} Uhr"
-                : $"Generated on {DateTime.Now:yyyy-MM-dd at HH:mm:ss}";
+            string subtitle = LocalizationService.CurrentLanguage == AppLanguage.Russian ? $"Создано {DateTime.Now:dd.MM.yyyy в HH:mm:ss}" : (isGerman ? $"Erstellt am {DateTime.Now:dd.MM.yyyy um HH:mm:ss} Uhr" : $"Generated on {DateTime.Now:yyyy-MM-dd at HH:mm:ss}");
 
-            string summaryTitle = isGerman ? "Zusammenfassung der Sitzung" : "Session Summary";
-            string summaryText = isGerman ? report.SummaryDe : report.SummaryEn;
+            string summaryTitle = LocalizationService.CurrentLanguage == AppLanguage.Russian ? "Сводка сеанса" : (isGerman ? "Zusammenfassung der Sitzung" : "Session Summary");
+            string summaryText = LocalizationService.CurrentLanguage == AppLanguage.Russian ? (string.IsNullOrEmpty(report.SummaryRu) ? report.SummaryEn : report.SummaryRu) : (isGerman ? report.SummaryDe : report.SummaryEn);
             if (string.IsNullOrWhiteSpace(summaryText)) summaryText = report.Summary;
 
             string issuesHeader = isGerman
                 ? $"Erkannte Probleme & Schritt-für-Schritt-L\u00F6sungen ({report.DetectedIssues.Count})"
                 : $"Detected Issues & Step-by-Step Solutions ({report.DetectedIssues.Count})";
 
-            string envHeader = isGerman
-                ? "Vorab-Scan, SKSE & Papyrus-Protokoll"
-                : "Pre-Flight Scan, SKSE & Papyrus Log";
+            string envHeader = LocalizationService.CurrentLanguage == AppLanguage.Russian ? "Предварительный скан, логи SKSE и Papyrus" : (isGerman ? "Vorab-Scan, SKSE & Papyrus-Protokoll" : "Pre-Flight Scan, SKSE & Papyrus Log");
 
             var sb = new StringBuilder();
             sb.AppendLine("<!DOCTYPE html>");
-            sb.AppendLine($"<html lang=\"{(isGerman ? "de" : "en")}\">");
+            sb.AppendLine($"<html lang=\"{(LocalizationService.CurrentLanguage == AppLanguage.Russian ? "ru" : (isGerman ? "de" : "en"))}\">");
             sb.AppendLine("<head>");
             sb.AppendLine("<meta charset=\"UTF-8\">");
             sb.AppendLine($"<title>{WebUtility.HtmlEncode(title)}</title>");
@@ -204,9 +200,7 @@ namespace SkyrimAutoDiag
 
             if (report.DetectedIssues.Count == 0)
             {
-                string noIssues = isGerman
-                    ? "Keine kritischen Fehler oder Abstürze in dieser Sitzung erkannt."
-                    : "No critical issues or crashes detected in this session.";
+                string noIssues = LocalizationService.CurrentLanguage == AppLanguage.Russian ? "Критические ошибки или вылеты в этом сеансе не обнаружены." : (isGerman ? "Keine kritischen Fehler oder Abstürze in dieser Sitzung erkannt." : "No critical issues or crashes detected in this session.");
                 sb.AppendLine($"<div class=\"card\"><p>{WebUtility.HtmlEncode(noIssues)}</p></div>");
             }
             else
@@ -249,7 +243,7 @@ namespace SkyrimAutoDiag
 
             if (screenshotPaths.Count > 0)
             {
-                string shotHeader = isGerman ? "Aufgenommene In-Game-Screenshots" : "Captured In-Game Screenshots";
+                string shotHeader = LocalizationService.CurrentLanguage == AppLanguage.Russian ? "Сделанные в игре скриншоты" : (isGerman ? "Aufgenommene In-Game-Screenshots" : "Captured In-Game Screenshots");
                 sb.AppendLine($"<h2>{WebUtility.HtmlEncode(shotHeader)}</h2>");
                 foreach (var path in screenshotPaths)
                 {
